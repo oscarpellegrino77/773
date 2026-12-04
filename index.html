@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>773 · Orquestador</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0f1e"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0a0f1e;--s1:#121a31;--s2:#1a2442;--ln:#26325a;--tx:#e9edf9;--mt:#8f9bbd;--am:#f5b544;--ok:#5eead4;--er:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 500px at 80% -10%,#1b2a5c55,transparent),var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100dvh;max-width:780px;margin:auto;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:10px 0}
+.lg{font:700 26px Georgia,serif;color:var(--am);width:46px;height:46px;border-radius:14px;background:var(--s1);border:1px solid var(--ln);display:grid;place-items:center}
+.ti{flex:1;min-width:0}.ti b{display:block;font-size:17px}
+#ms{display:flex;align-items:center;gap:6px;color:var(--mt);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ms:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mt);flex:none}
+#ms.ok:before{background:var(--ok)}#ms.busy:before{background:var(--am);animation:pl 1s infinite}#ms.er:before{background:var(--er)}
+@keyframes pl{50%{opacity:.25}}
+.ic{width:44px;height:44px;border-radius:14px;background:var(--s1);border:1px solid var(--ln);font-size:19px}
+.stop{height:44px;padding:0 16px;border-radius:14px;background:var(--er);color:#2a0606;font-weight:700}
+progress{width:100%;height:6px;accent-color:var(--am);margin-bottom:6px}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:8px 0;min-height:0;overscroll-behavior:contain}
+.m{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.u{align-self:flex-end;background:var(--am);color:#1b1405;border-bottom-right-radius:6px}
+.a{align-self:flex-start;background:var(--s1);border:1px solid var(--ln);border-bottom-left-radius:6px}
+.t{align-self:flex-start;max-width:100%;font-size:13px;color:var(--ok);background:#0f2a2c;border:1px solid #1d4a4c;border-radius:10px;padding:4px 10px}
+.s{align-self:stretch;max-width:100%;font-size:14px;border-radius:10px;background:var(--s1);border-left:3px solid var(--am);border-radius:6px}
+.em{margin:auto;text-align:center;color:var(--mt);max-width:30ch}
+footer{padding:6px 0 8px}
+.pn{display:none}.pn.on{display:block}
+.bar{display:flex;gap:8px;align-items:flex-end;background:var(--s1);border:1px solid var(--ln);border-radius:22px;padding:6px}
+.bar textarea{flex:1;background:none;border:0;resize:none;padding:8px 10px;max-height:120px;min-width:0}
+.bar textarea:focus{outline:0}
+.rb{width:42px;height:42px;border-radius:50%;background:var(--s2);font-size:18px;flex:none}
+.rb.p{background:var(--am);color:#1b1405;font-weight:700}
+.rb.on{background:var(--ok);color:#052b27;animation:pl 1.2s infinite}
+.live{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;color:var(--mt);font-size:13px;text-align:center}
+#orb{width:92px;height:92px;border-radius:50%;background:var(--am);font-size:34px}
+#orb.on{background:var(--ok);animation:pl 1.4s infinite}
+.ag{background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:10px;display:grid;gap:8px}
+.ag textarea,.f input,.f select,.f textarea{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:9px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row label{font-size:13px;color:var(--mt);display:flex;gap:6px;align-items:center}.row input[type=number]{width:70px}
+.bt{background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;font-weight:600}
+.bt.p{background:var(--am);color:#1b1405;border-color:var(--am)}.bt.d{color:var(--er)}
+nav{display:flex;gap:4px;background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:4px;margin-top:8px}
+nav button{flex:1;background:none;color:var(--mt);font-weight:600;padding:10px;border-radius:12px}
+nav button.on{background:var(--s2);color:var(--am)}
+.sh{position:fixed;inset:0;background:#000a;display:none;z-index:9}.sh.on{display:flex;align-items:flex-end;justify-content:center}
+.sh>div{background:var(--bg);border:1px solid var(--ln);border-radius:24px 24px 0 0;width:100%;max-width:780px;max-height:88dvh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sh h2{margin:0 0 10px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.f{display:grid;gap:8px;margin-bottom:14px}.f h3{margin:8px 0 0;font-size:14px;color:var(--mt);font-weight:600}
+.it{display:flex;gap:8px;align-items:center;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:8px 10px}
+.it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it.on{border-color:var(--am)}
+.it button{background:none;color:var(--er);font-size:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><div class="lg">773</div><div class="ti"><b>Orquestador</b><div id="ms">Modelo apagado</div></div>
+<button class="ic" id="bch" aria-label="Chats">☰</button><button class="ic" id="bse" aria-label="Ajustes">⚙</button><button class="stop" id="stop">Parar</button></header>
+<progress id="pb" hidden max="100" value="0"></progress>
+<main id="log" aria-live="polite"></main>
+<footer>
+<div class="pn on" id="p-ia"><div class="bar"><textarea id="tx" rows="1" placeholder="Escribe o dicta…"></textarea><button class="rb" id="mic" aria-label="Dictar">🎤</button><button class="rb p" id="go" aria-label="Enviar">↑</button></div></div>
+<div class="pn" id="p-live"><div class="live"><button id="orb" aria-label="Conversar por voz">🎤</button>Toca, habla y el modelo responde con voz. Toca otra vez para detener. Funciona en Chrome de Android.</div></div>
+<div class="pn" id="p-ag"><div class="ag"><textarea id="task" rows="2" placeholder="Tarea para el agente (ej.: investigar y anotar ideas sobre…)"></textarea>
+<div class="row"><label>Horas <input id="hs" type="number" value="1" min="0.1" step="0.5"></label><label>Pasos <input id="mx" type="number" value="30" min="1"></label><label>Pausa (s) <input id="ps" type="number" value="4" min="1"></label></div>
+<div class="row"><button class="bt p" id="ar">Iniciar</button><button class="bt" id="ad">Bajar bitácora</button></div></div></div>
+<nav id="tabs"><button data-m="ia" class="on">Chat</button><button data-m="live">Voz</button><button data-m="ag">Agente</button></nav>
+</footer>
+<div class="sh" id="sh-ch"><div><h2>Chats <button class="bt" data-x>Cerrar</button></h2><div class="f"><button class="bt p" id="nw">Nuevo chat</button><div id="cl" class="f"></div></div></div></div>
+<div class="sh" id="sh-se"><div><h2>Ajustes <button class="bt" data-x>Cerrar</button></h2><div class="f">
+<h3>Modelo</h3><select id="mod"></select>
+<div class="row"><button class="bt p" id="load">Cargar modelo</button><button class="bt" id="off">Apagar motor</button><button class="bt" id="test">Autoprueba</button></div>
+<h3>Herramientas</h3>
+<div class="row"><label><input type="checkbox" id="tl"> Hora, cálculo y memoria</label><label><input type="checkbox" id="wb"> Buscar en Wikipedia</label></div>
+<h3>Voz</h3>
+<div class="row"><label><input type="checkbox" id="vz"> Leer respuestas en voz alta</label></div>
+<select id="vs"></select><button class="bt" id="tv">Probar voz</button>
+<h3>Reglas del orquestador</h3><textarea id="rules" rows="5"></textarea>
+<h3>Memoria</h3><div id="ml" class="f"></div>
+<div class="row"><input id="mi" placeholder="Algo que debo recordar" style="flex:1;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:9px"><button class="bt" id="ma">Guardar</button></div>
+<h3>Borrar</h3>
+<div class="row"><button class="bt d" id="dc">Chat actual</button><button class="bt d" id="dh">Todo el historial</button><button class="bt d" id="dm">Memoria</button><button class="bt d" id="dk">Caché del modelo</button></div>
+</div></div></div>
+<script type="module">
+const $=i=>document.getElementById(i),LS=localStorage;
+const J=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v==null?d:v}catch(e){return d}};
+const S=(k,v)=>{try{LS.setItem(k,JSON.stringify(v))}catch(e){}};
+const TJS=["3.5.1"].map(v=>"https://cdn.jsdelivr.net/npm/@huggingface/transformers@"+v);
+const MODELS={"onnx-community/Qwen2.5-0.5B-Instruct":["int8","Qwen2.5 0,5B · ~500 MB",{temperature:.5,repetition_penalty:1.1}]};
+const RULES="Eres el asistente del proyecto 773, desarrollado por Oscar Pellegrino. Funcionas de forma local en su dispositivo. Responde siempre en español neutro, breve y claro. No inventes datos: si no sabes algo, dilo. Usa la fecha y hora indicadas, la memoria y los resultados de la web cuando existan, y no agregues nada que no esté en ellos.";
+let spk=0,first=1,T,gen,stopper,busy=0,buf="",liveOn=0,stopAg=0,rec,mode="ia",wl,noTools=0,logTxt=[];
+let chats=J("773c",[]),cid=LS.getItem("773cur"),mem=J("773m",[]);
+const cfg=Object.assign({vz:1,wb:1,tl:1,model:Object.keys(MODELS)[0],voice:"",rules:RULES},J("773cfg",{}));
+const sv=()=>{S("773c",chats);S("773cfg",cfg);S("773m",mem);LS.setItem("773cur",cid||"")};
+const cur=()=>{let c=chats.find(x=>x.id==cid);if(!c){c={id:Date.now()+"",t:"Chat nuevo",m:[]};chats.unshift(c);cid=c.id;sv()}return c};
+const stat=(t,k)=>{$("ms").textContent=t;$("ms").className=k||""};
+/* ui */
+const log=$("log");
+function bub(r,c){const d=document.createElement("div");d.className="m "+r;d.textContent=c;log.appendChild(d);log.scrollTop=1e9;return d}
+function draw(){log.innerHTML="";const c=cur();if(!c.m.length)log.innerHTML='<div class="em">Pregunta lo que quieras. Puedo decir la hora, calcular, recordar cosas y buscar en Wikipedia.</div>';c.m.forEach(x=>bub(x.r,x.c))}
+function add(r,c){const ch=cur();if(!ch.m.length)log.innerHTML="";ch.m.push({r,c});if(r=="u"&&ch.t=="Chat nuevo")ch.t=c.slice(0,36);sv();return bub(r,c)}
+function lists(){
+ $("cl").innerHTML="";chats.forEach(c=>{const d=document.createElement("div");d.className="it"+(c.id==cid?" on":"");d.innerHTML="<span></span><button aria-label='Borrar'>×</button>";d.firstChild.textContent=c.t;d.firstChild.onclick=()=>{cid=c.id;sv();draw();lists();show("sh-ch",0)};d.lastChild.onclick=()=>{chats=chats.filter(x=>x.id!=c.id);if(cid==c.id)cid=null;sv();draw();lists()};$("cl").appendChild(d)});
+ $("ml").innerHTML="";mem.forEach((m,i)=>{const d=document.createElement("div");d.className="it";d.innerHTML="<span></span><button aria-label='Borrar'>×</button>";d.firstChild.textContent=m;d.lastChild.onclick=()=>{mem.splice(i,1);sv();lists()};$("ml").appendChild(d)})}
+const show=(id,on)=>$(id).classList.toggle("on",on);
+$("bch").onclick=()=>{lists();show("sh-ch",1)};$("bse").onclick=()=>{lists();show("sh-se",1)};
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{show("sh-ch",0);show("sh-se",0)});
+$("nw").onclick=()=>{cid=null;cur();draw();lists();show("sh-ch",0)};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("#tabs button").forEach(x=>x.className=x===b?"on":"");["ia","live","ag"].forEach(k=>$("p-"+k).className="pn"+(k==mode?" on":""));if(mode!="live")liveOff()});
+$("tx").oninput=function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,120)+"px"};
+/* ajustes */
+$("mod").innerHTML=Object.keys(MODELS).map(k=>`<option value="${k}">${MODELS[k][1]}</option>`).join("");if(!MODELS[cfg.model]){cfg.model=Object.keys(MODELS)[0];sv()}$("mod").value=cfg.model;
+$("mod").style.display="none";$("mod").onchange=()=>{cfg.model=$("mod").value;sv();cached()};
+$("rules").value=cfg.rules;$("rules").oninput=()=>{cfg.rules=$("rules").value;sv()};
+[["tl","tl"],["wb","wb"],["vz","vz"]].forEach(([i,k])=>{$(i).checked=!!cfg[k];$(i).onchange=()=>{cfg[k]=$(i).checked?1:0;sv()}});
+$("ma").onclick=()=>{const v=$("mi").value.trim();if(v){mem.push(v);$("mi").value="";sv();lists()}};
+$("dc").onclick=()=>{if(confirm("¿Borrar este chat?")){const c=cur();c.m=[];c.t="Chat nuevo";sv();draw()}};
+$("dh").onclick=()=>{if(confirm("¿Borrar todos los chats y la bitácora?")){chats=[];cid=null;logTxt=[];LS.removeItem("773log");sv();draw();lists()}};
+$("dm").onclick=()=>{if(confirm("¿Borrar la memoria?")){mem=[];sv();lists()}};
+$("dk").onclick=async()=>{if(!confirm("¿Borrar el modelo descargado? Habrá que descargarlo otra vez.")){return}off();try{await caches.delete("transformers-cache");stat("Caché borrada")}catch(e){stat("No pude borrar: "+e.message,"er")}cached()};
+/* modelo */
+async function cached(){try{const has=await caches.has("transformers-cache");$("load").textContent=has?"Cargar modelo":"Descargar modelo";if(!gen)stat(has?"Modelo descargado, apagado":"Sin modelo descargado")}catch(e){}}
+$("load").onclick=async()=>{
+ if(gen||busy)return;
+ try{$("pb").hidden=false;stat("Cargando librería…","busy");if(!T)for(const u of TJS){try{T=await import(u);break}catch(e){}}if(!T)throw new Error("no se pudo cargar la librería (revisa la conexión)");
+  gen=await T.pipeline("text-generation",cfg.model,{dtype:MODELS[cfg.model][0],device:"wasm",progress_callback:p=>{if(p.status=="progress"){$("pb").value=p.progress||0;stat("Descargando "+Math.round(p.progress||0)+"%","busy")}}});
+  $("pb").hidden=true;stat("Modelo listo · funciona sin internet","ok");show("sh-se",0);
+ }catch(e){$("pb").hidden=true;gen=null;stat("Error: "+e.message,"er")}
+};
+function off(){stopAll();try{gen&&gen.dispose&&gen.dispose()}catch(e){}gen=null;stat("Motor apagado, el teléfono descansa");cached()}
+$("off").onclick=()=>{off();show("sh-se",0)};
+/* parar todo */
+function stopAll(){stopAg=1;spk=0;if(stopper)try{stopper.interrupt()}catch(e){}try{speechSynthesis.cancel()}catch(e){}liveOff();buf="";if(wl)try{wl.release()}catch(e){}}
+$("stop").onclick=()=>{stopAll();if(gen)stat("Detenido","ok")};
+/* voz */
+function voices(){const v=speechSynthesis.getVoices().filter(x=>x.lang.startsWith("es"));$("vs").innerHTML=v.length?v.map(x=>`<option value="${x.name}">${x.name} (${x.lang})</option>`).join(""):'<option value="">Sin voces en español instaladas</option>';if(cfg.voice)$("vs").value=cfg.voice}
+try{voices();speechSynthesis.onvoiceschanged=voices}catch(e){}
+$("vs").onchange=()=>{cfg.voice=$("vs").value;sv()};
+function say(t){
+ t=t.replace(/[*_#`>]/g,"").trim();if(!cfg.vz||!t||!window.speechSynthesis)return;
+ const u=new SpeechSynthesisUtterance(t);u.lang="es-419";
+ const v=speechSynthesis.getVoices().find(x=>x.name==cfg.voice)||speechSynthesis.getVoices().find(x=>x.lang.startsWith("es"));if(v){u.voice=v;u.lang=v.lang}
+ u.onend=u.onerror=()=>{spk=Math.max(0,spk-1)};spk++;speechSynthesis.speak(u)}
+$("tv").onclick=()=>{if(!window.speechSynthesis){stat("Este navegador no tiene voz nativa. Usa Chrome.","er");return}const o=cfg.vz;cfg.vz=1;speechSynthesis.cancel();say("Hola, soy el orquestador 773. Si me escuchas, la voz funciona.");cfg.vz=o};
+function feed(tok){buf+=tok;let m;
+ while((m=buf.match(/^[\s\S]*?[.!?…:;\n]+\s/))){say(m[0]);buf=buf.slice(m[0].length);first=0}
+ const min=first?12:32;
+ if(buf.length>=min){let k=Math.max(buf.lastIndexOf(", "),buf.lastIndexOf(" "));
+  if(k>=8){say(buf.slice(0,k+1));buf=buf.slice(k+1);first=0}}}
+/* herramientas */
+const now=()=>new Date().toLocaleString("es",{dateStyle:"full",timeStyle:"short"});
+function calc(q){if(/\d{4}-\d{2}-\d{2}|\d+\/\d+\/\d+/.test(q))return null;
+ const m=q.replace(/(\d)\s*(por|multiplicado por)\s*(\d)/gi,"$1*$3").replace(/(\d)\s*(más|mas)\s*(\d)/gi,"$1+$3").replace(/(\d)\s*menos\s*(\d)/gi,"$1-$2").replace(/(\d)\s*(entre|dividido entre|dividido por)\s*(\d)/gi,"$1/$3").replace(/,/g,".").replace(/[x×]/gi,"*").replace(/÷/g,"/").replace(/\^/g,"**").match(/[\d(][\d\s+\-*/().%]*[\d)]/);
+ if(!m||!/[+\-*/%]/.test(m[0])||/[a-z]/i.test(m[0].replace(/\s/g,"")))return null;
+ try{const r=Function('"use strict";return ('+m[0]+')')();return isFinite(r)?{e:m[0].trim(),r:Math.round(r*1e9)/1e9}:null}catch(e){return null}}
+function tools(q){
+ if(!cfg.tl)return null;
+ let m=q.match(/^\s*(?:recuerda(?:\s+que)?|memoriza|anota)\s+(.+)/i);
+ if(m){mem.push(m[1].trim());sv();return{l:"memoria · guardado",a:"Listo, lo recordaré: "+m[1].trim()}}
+ if(/^\s*(olvida|borra)\s+(todo|la memoria)/i.test(q)){mem=[];sv();return{l:"memoria · vaciada",a:"Memoria borrada."}}
+ if(/qu[eé]\s+hora|hora\s+es|qu[eé]\s+(d[ií]a|fecha)|fecha\s+de\s+hoy|d[ií]a\s+es\s+hoy/i.test(q))return{l:"hora",a:"Ahora es "+now()+"."};
+ const c=calc(q);if(c&&/cu[aá]nto|calcula|resultado|=|^\s*[\d(]/i.test(q))return{l:"cálculo · "+c.e,a:c.e+" = "+c.r};
+ return null}
+async function web(q){
+ try{const u="https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(q.slice(0,120))+"&gsrlimit=2&prop=extracts&exintro=1&explaintext=1&exchars=450&format=json&origin=*";
+  const r=await(await fetch(u)).json();return Object.values((r.query||{}).pages||{}).map(x=>x.title+": "+x.extract).join("\n")}catch(e){return ""}}
+const sys=ctx=>cfg.rules+"\n\nFecha y hora actual: "+now()+(mem.length?"\n\nMemoria del usuario:\n- "+mem.join("\n- "):"")+(ctx?"\n\nResultados de la web:\n"+ctx:"");
+/* generar */
+async function run(msgs,onTok){
+ stopper=new T.InterruptableStoppingCriteria();let out="",n=0,t0=performance.now();
+ const st=new T.TextStreamer(gen.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:t=>{out+=t;n++;if(onTok)onTok(t,out)}});
+ await gen(msgs,{max_new_tokens:300,do_sample:true,top_p:0.9,...MODELS[cfg.model][2],streamer:st,stopping_criteria:stopper});
+ run.tps=n/((performance.now()-t0)/1000);return out}
+async function ask(q){
+ if(busy)return;
+ const tl=noTools?null:tools(q);
+ if(!gen&&!tl){stat("Primero carga el modelo en Ajustes","er");show("sh-se",1);return}
+ busy=1;stopAg=0;try{speechSynthesis.cancel()}catch(e){}spk=0;first=1;buf="";add("u",q);
+ try{
+  if(tl){add("t",tl.l);add("a",tl.a);say(tl.a);return tl.a}
+  let ctx="";
+  if(cfg.wb&&!noTools&&q.split(/\s+/).length>2){stat("Buscando en Wikipedia…","busy");ctx=await web(q);if(ctx)add("t","wikipedia · "+ctx.split(":")[0])}
+  stat("Generando…","busy");
+  const h=cur().m.filter(x=>x.r=="u"||x.r=="a").slice(-9,-1).map(x=>({role:x.r=="u"?"user":"assistant",content:x.c}));
+  const b=bub("a","…");
+  const out=await run([{role:"system",content:sys(ctx)}].concat(h,[{role:"user",content:q}]),(t,o)=>{b.textContent=o;log.scrollTop=1e9;feed(t)});
+  say(buf);buf="";first=1;cur().m.push({r:"a",c:out});sv();stat("Modelo listo · "+(run.tps||0).toFixed(1)+" tokens/s","ok");return out;
+ }catch(e){add("a","Error: "+e.message);stat("Error","er")}finally{busy=0}}
+$("go").onclick=()=>{const q=$("tx").value.trim();if(q){$("tx").value="";$("tx").style.height="auto";ask(q)}};
+$("tx").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey&&matchMedia("(hover:hover)").matches){e.preventDefault();$("go").click()}};
+$("test").onclick=async()=>{
+ if(!gen){stat("Primero carga el modelo","er");return}show("sh-se",0);noTools=1;
+ for(const q of["¿Cuál es la capital de Chile?","Explica en una frase qué es la fotosíntesis.","Escribe un saludo breve para Oscar."]){await ask(q);add("t","velocidad · "+(run.tps||0).toFixed(1)+" tokens/s");if(stopAg)break}
+ noTools=0};
+/* escuchar */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(cb,end){if(!SR){stat("Usa Chrome en Android para dictar","er");return}
+ rec=new SR();rec.lang="es-419";rec.interimResults=false;let got=0;rec.onresult=e=>{got=1;cb(e.results[0][0].transcript)};rec.onerror=()=>{};rec.onend=()=>{if(!got&&end)end()};try{rec.start()}catch(e){}}
+$("mic").onclick=()=>listen(t=>ask(t));
+function liveLoop(){if(!liveOn)return;listen(async t=>{await ask(t);const w=setInterval(()=>{if(!liveOn){clearInterval(w);return}if(spk<=0&&!speechSynthesis.speaking){clearInterval(w);setTimeout(liveLoop,500)}},250)},()=>setTimeout(liveLoop,400))}
+function liveOff(){liveOn=0;$("orb").className="";if(rec)try{rec.abort()}catch(e){}}
+$("orb").onclick=function(){if(liveOn){liveOff();return}liveOn=1;this.className="on";liveLoop()};
+/* agente */
+function alog(t){const l=new Date().toLocaleTimeString()+"  "+t;logTxt.push(l);try{LS.setItem("773log",logTxt.join("\n"))}catch(e){}bub("s",l)}
+const sleep=n=>new Promise(r=>setTimeout(r,n));
+$("ar").onclick=async()=>{
+ if(!gen){stat("Primero carga el modelo","er");show("sh-se",1);return}
+ const task=$("task").value.trim();if(!task||busy)return;
+ busy=1;stopAg=0;logTxt=[];const notes=[];let step=0;const end=Date.now()+(+$("hs").value||1)*36e5,mx=+$("mx").value||30,ps=(+$("ps").value||4)*1000;
+ try{wl=await navigator.wakeLock.request("screen")}catch(e){}
+ alog("INICIO · "+task);
+ while(!stopAg&&Date.now()<end&&step<mx){
+  step++;stat("Agente · paso "+step,"busy");
+  const p="Tarea: "+task+"\nPasos previos:\n"+(notes.slice(-5).join("\n")||"(ninguno)")+"\nElige UNA acción y responde solo con una línea:\nBUSCAR: <consulta>\nHORA:\nCALC: <operación>\nRECORDAR: <dato>\nNOTA: <idea o avance>\nFIN: <resultado final>";
+  let out="";try{out=await run([{role:"system",content:sys("")},{role:"user",content:p}])}catch(e){alog("Error: "+e.message);break}
+  if(stopAg)break;
+  const m=out.match(/(BUSCAR|HORA|CALC|RECORDAR|NOTA|FIN):?\s*([\s\S]*)/i),a=m?m[1].toUpperCase():"NOTA",c=(m?m[2]:out).trim().slice(0,300);
+  if(a=="BUSCAR"){const r=await web(c);notes.push("Busqué «"+c+"»: "+r.slice(0,300));alog("Paso "+step+" · BUSCAR: "+c+"\n→ "+(r.slice(0,200)||"sin resultados"))}
+  else if(a=="HORA"){notes.push("Hora: "+now());alog("Paso "+step+" · HORA: "+now())}
+  else if(a=="CALC"){const r=calc(c);notes.push("Cálculo "+c+" = "+(r?r.r:"error"));alog("Paso "+step+" · CALC: "+c+" = "+(r?r.r:"error"))}
+  else if(a=="RECORDAR"){mem.push(c);sv();notes.push("Guardé: "+c);alog("Paso "+step+" · RECORDAR: "+c)}
+  else if(a=="FIN"){alog("Paso "+step+" · FIN: "+c);break}
+  else{notes.push(c);alog("Paso "+step+" · NOTA: "+c)}
+  await sleep(ps);
+ }
+ alog("TERMINÓ ("+step+" pasos)");busy=0;stat(gen?"Modelo listo":"Motor apagado",gen?"ok":"");if(wl)try{wl.release()}catch(e){}};
+$("ad").onclick=()=>{const b=new Blob([logTxt.join("\n\n")||LS.getItem("773log")||""],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="bitacora_773.txt";a.click()};
+draw();cached();
+if("serviceWorker"in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
